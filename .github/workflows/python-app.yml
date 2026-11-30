@@ -88,7 +88,7 @@ jobs:
             Pop-Location
           }
 
-          $installer = "dist\OdhikarNewsAutoPublisher_Setup.exe"
+          $installer = "packaging\OdhikarNewsAutoPublisher_Setup.exe"
           if (-not (Test-Path $installer)) {
             throw "Expected installer was not created: $installer"
           }
@@ -98,6 +98,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: OdhikarNewsAutoPublisher_Setup
-          path: odhikar-auto-publisher/dist/OdhikarNewsAutoPublisher_Setup.exe
+          path: odhikar-auto-publisher/packaging/OdhikarNewsAutoPublisher_Setup.exe
           if-no-files-found: error
           retention-days: 30
