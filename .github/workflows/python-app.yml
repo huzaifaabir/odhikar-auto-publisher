@@ -13,7 +13,7 @@ permissions:
 jobs:
   build-windows-installer:
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     defaults:
       run:
@@ -21,10 +21,10 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
           cache: "pip"
@@ -59,6 +59,11 @@ jobs:
           }
           Write-Host "Bundled Chromium: $($browser.FullName)"
 
+          $appExe = "dist\OdhikarNewsAutoPublisher\OdhikarNewsAutoPublisher.exe"
+          if (-not (Test-Path $appExe)) {
+            throw "Application executable missing: $appExe"
+          }
+
       - name: Install Inno Setup
         shell: pwsh
         run: |
@@ -76,23 +81,23 @@ jobs:
             throw "Inno Setup compiler (ISCC.exe) was not found."
           }
 
-          # Inno Setup resolves relative paths in installer.iss from its current
-          # working directory. Run it from packaging so ..\dist and ..\assets
-          # resolve to the project folders expected by the script.
-          Push-Location packaging
-          try {
-            & $iscc "installer.iss"
-            if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed to create the installer." }
-          }
-          finally {
-            Pop-Location
-          }
+          $repoRoot = (Resolve-Path ".").Path
+          $icon = Join-Path $repoRoot "assets\app_icon.ico"
+          $appFolder = Join-Path $repoRoot "dist\OdhikarNewsAutoPublisher"
+          $installer = Join-Path $repoRoot "packaging\OdhikarNewsAutoPublisher_Setup.exe"
 
-          $installer = "packaging\OdhikarNewsAutoPublisher_Setup.exe"
+          if (-not (Test-Path $icon)) { throw "Installer icon not found: $icon" }
+          if (-not (Test-Path (Join-Path $appFolder "OdhikarNewsAutoPublisher.exe"))) {
+            throw "Built application folder is incomplete: $appFolder"
+          }
+          if (Test-Path $installer) { Remove-Item $installer -Force }
+
+          & $iscc "/DRepoRoot=$repoRoot" "packaging\installer.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed to create the installer." }
           if (-not (Test-Path $installer)) {
             throw "Expected installer was not created: $installer"
           }
-          Get-Item $installer | Format-List Name, Length, LastWriteTime
+          Get-Item $installer | Format-List FullName, Length, LastWriteTime
 
       - name: Upload Windows Setup installer
         uses: actions/upload-artifact@v4
