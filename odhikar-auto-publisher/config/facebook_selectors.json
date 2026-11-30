@@ -1,0 +1,13 @@
+{
+  "_note": "Filled in only from verified probe results (logs/facebook_probe_*.json). Empty values block publishing.",
+  "login_password_input": "",
+  "photo_post_button": "",
+  "photo_file_input": "",
+  "caption_box": "",
+  "publish_button": "",
+  "post_permalink_link": "",
+  "comment_box": "",
+  "comment_submit_button": "",
+  "page_name_element": "",
+  "page_switcher_button": ""
+}
