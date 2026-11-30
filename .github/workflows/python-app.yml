@@ -84,7 +84,7 @@ jobs:
           $repoRoot = (Resolve-Path ".").Path
           $icon = Join-Path $repoRoot "assets\app_icon.ico"
           $appFolder = Join-Path $repoRoot "dist\OdhikarNewsAutoPublisher"
-          $installer = Join-Path $repoRoot "OdhikarNewsAutoPublisher_Setup.exe"
+          $installer = Join-Path $repoRoot "dist\OdhikarNewsAutoPublisher_Setup.exe"
 
           if (-not (Test-Path $icon)) { throw "Installer icon not found: $icon" }
           if (-not (Test-Path (Join-Path $appFolder "OdhikarNewsAutoPublisher.exe"))) {
@@ -103,6 +103,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: OdhikarNewsAutoPublisher_Setup
-          path: odhikar-auto-publisher/OdhikarNewsAutoPublisher_Setup.exe
+          path: odhikar-auto-publisher/dist/OdhikarNewsAutoPublisher_Setup.exe
           if-no-files-found: error
           retention-days: 30
