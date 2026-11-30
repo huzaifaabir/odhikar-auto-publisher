@@ -35,10 +35,13 @@ Facebook password.
 
 ## Developer build
 
-The Windows installer is built by `.github/workflows/build-windows.yml` on a
-GitHub-hosted Windows runner. It produces the `OdhikarNewsAutoPublisher_Setup`
-workflow artifact. The repository must be pushed to GitHub and the workflow
-must complete successfully before a real Setup.exe exists.
+The Windows installer is built by `.github/workflows/python-app.yml` on a
+GitHub-hosted Windows runner. The workflow runs the automated tests, packages
+the desktop app with PyInstaller, creates the Inno Setup installer, and uploads
+`OdhikarNewsAutoPublisher_Setup` as a downloadable Actions artifact. Open the
+repository's **Actions** tab, select the latest **Windows Installer Build** run,
+and download the artifact from its Artifacts section. A Setup.exe is available
+only after the workflow completes successfully.
 
 ## Current implementation notes
 
