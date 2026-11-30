@@ -75,8 +75,18 @@ jobs:
           if (-not (Test-Path $iscc)) {
             throw "Inno Setup compiler (ISCC.exe) was not found."
           }
-          & $iscc "packaging\installer.iss"
-          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed to create the installer." }
+
+          # Inno Setup resolves relative paths in installer.iss from its current
+          # working directory. Run it from packaging so ..\dist and ..\assets
+          # resolve to the project folders expected by the script.
+          Push-Location packaging
+          try {
+            & $iscc "installer.iss"
+            if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed to create the installer." }
+          }
+          finally {
+            Pop-Location
+          }
 
           $installer = "dist\OdhikarNewsAutoPublisher_Setup.exe"
           if (-not (Test-Path $installer)) {
